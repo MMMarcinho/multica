@@ -297,6 +297,12 @@ multica agent skills set <agent-id> --skill-ids <skill-id>,<skill-id>
 multica agent skills remove <agent-id> --skill-ids <skill-id>
 ```
 
+Run a local Coding Agent in a trusted checkout without creating a Multica agent. Use `codex` or `claude` from PATH. The command keeps the provider's permissions and project instructions, skips Multica's brief, and streams JSON lines. Choose a separate checkout if an ancestor contains a managed brief. Use `--resume <session-uuid>` to continue or Ctrl+C to cancel. Start the parent daemon with `MULTICA_DISPATCH_TRANSCRIPT=1` to include tool and file events and a usage summary in the parent run. This does not create a separate run.
+
+```bash
+multica agent dispatch --provider codex --workspace ./repo --prompt "Review the changes"
+```
+
 To detach several skills, pass comma-separated IDs to `remove`. It stops at the first error and keeps earlier removals. Check `multica agent skills list <agent-id>` before retrying.
 
 `set` replaces the agent's whole skill list with the IDs you pass, removing any skill not listed. A skill that stays in the list keeps its current enabled or disabled state; newly added skills start enabled.

@@ -297,6 +297,12 @@ multica agent skills set <agent-id> --skill-ids <skill-id>,<skill-id>
 multica agent skills remove <agent-id> --skill-ids <skill-id>
 ```
 
+Execute `codex` ou `claude` do PATH em um repositório confiável sem criar um agente Multica. O comando mantém as permissões nativas e as instruções do projeto, sem adicionar as do Multica, e emite JSON linha a linha. Se houver instruções gerenciadas em um diretório superior, use outra cópia. Retome com `--resume <session-uuid>` ou cancele com Ctrl+C. Inicie o daemon com `MULTICA_DISPATCH_TRANSCRIPT=1` para incluir eventos de ferramentas e arquivos e o resumo de uso na execução principal, sem criar uma execução separada.
+
+```bash
+multica agent dispatch --provider codex --workspace ./repo --prompt "Review the changes"
+```
+
 Para desvincular várias skills, passe os IDs separados por vírgulas a `remove`. O comando para no primeiro erro e não restaura os vínculos já removidos. Confira a lista com `multica agent skills list <agent-id>` antes de tentar de novo.
 
 `set` substitui toda a lista de skills do agente pelos IDs informados e desvincula as skills que ficarem de fora. Uma skill que continua na lista mantém o estado atual, ativada ou desativada; as skills novas começam ativadas.

@@ -297,6 +297,12 @@ multica agent skills set <agent-id> --skill-ids <skill-id>,<skill-id>
 multica agent skills remove <agent-id> --skill-ids <skill-id>
 ```
 
+Dans un dépôt de confiance, lancez `codex` ou `claude` depuis le PATH sans créer d’agent Multica. La commande conserve les permissions natives et les consignes du projet, sans ajouter celles de Multica, et produit du JSON ligne par ligne. Si un répertoire parent contient des consignes gérées, utilisez une copie séparée. Reprenez avec `--resume <session-uuid>` ou annulez avec Ctrl+C. Lancez le daemon avec `MULTICA_DISPATCH_TRANSCRIPT=1` pour afficher les événements des outils et fichiers et le bilan de consommation dans l’exécution parente, sans créer d’exécution distincte.
+
+```bash
+multica agent dispatch --provider codex --workspace ./repo --prompt "Review the changes"
+```
+
 Pour détacher plusieurs skills, passez leurs ID séparés par des virgules à `remove`. La commande s'arrête à la première erreur sans rétablir les liens déjà supprimés. Vérifiez la liste avec `multica agent skills list <agent-id>` avant de réessayer.
 
 `set` remplace toute la liste de skills de l'agent par les ID fournis et détache les skills absents de la liste. Un skill qui reste dans la liste conserve son état activé ou désactivé ; les skills ajoutés sont activés.

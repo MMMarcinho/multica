@@ -288,6 +288,12 @@ multica agent skills set <agent-id> --skill-ids <skill-id>,<skill-id>
 multica agent skills remove <agent-id> --skill-ids <skill-id>
 ```
 
+在可信任的程式碼目錄直接呼叫 PATH 中的 `codex` 或 `claude`，無須建立 Multica 智慧體。指令沿用原生權限和專案指示，不注入 Multica 執行說明，逐行輸出 JSON。當前或上層目錄已有受管指示時，請改用獨立的程式碼目錄。用 `--resume <session-uuid>` 接續工作階段，按 Ctrl+C 取消。啟動父任務的常駐程式時設定 `MULTICA_DISPATCH_TRANSCRIPT=1`，可在父任務紀錄中查看工具和檔案事件及用量摘要，不會建立獨立執行紀錄。
+
+```bash
+multica agent dispatch --provider codex --workspace ./repo --prompt "Review the changes"
+```
+
 要解除多個 skill 的綁定，可向 `remove` 傳入以逗號分隔的 ID。指令遇到第一個錯誤就會停止，已解除的綁定不會復原。重試前先用 `multica agent skills list <agent-id>` 確認目前的綁定。
 
 `set` 會用傳入的 ID 取代 AI 代理的整個 skill 清單，不在清單裡的 skill 會被解除綁定。仍在清單裡的 skill 維持原本的啟用或停用狀態，新加入的 skill 預設啟用。

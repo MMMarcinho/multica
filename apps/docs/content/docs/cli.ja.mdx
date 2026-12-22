@@ -297,6 +297,12 @@ multica agent skills set <agent-id> --skill-ids <skill-id>,<skill-id>
 multica agent skills remove <agent-id> --skill-ids <skill-id>
 ```
 
+信頼できる作業ディレクトリで、Multica エージェントを作成せずに PATH 上の `codex` または `claude` を実行します。既存の権限とプロジェクト指示を維持し、Multica の指示は追加せず、JSON を行単位で出力します。上位ディレクトリに管理対象の指示がある場合は別のチェックアウトを使ってください。`--resume <session-uuid>` で再開、Ctrl+C で停止できます。デーモンの起動時に `MULTICA_DISPATCH_TRANSCRIPT=1` を設定すると、個別の実行を作成せずに親の実行記録にツール・ファイルのイベントと使用量の概要が表示されます。
+
+```bash
+multica agent dispatch --provider codex --workspace ./repo --prompt "Review the changes"
+```
+
 複数のスキルを外すには、`remove` に ID をカンマ区切りで渡します。最初のエラーで停止し、それまでに外したスキルは元に戻りません。再試行の前に `multica agent skills list <agent-id>` で確認してください。
 
 `set` はエージェントのスキル一覧全体を渡した ID で置き換え、一覧にないスキルは外されます。一覧に残るスキルは現在の有効・無効の状態を保ち、新しく追加したスキルは有効な状態で始まります。

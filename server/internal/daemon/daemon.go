@@ -10702,6 +10702,16 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		return TaskResult{}, err
 	}
 	agentEnv := taskMulticaEnvironment(task, provider, agentName, agentToken, env.MulticaConfigRoot, d.cfg.WorkspacesRoot, d.cfg.ServerBaseURL, d.cfg.HealthPort, slot, taskTempDir)
+	if os.Getenv("MULTICA_DISPATCH_TRANSCRIPT") == "1" {
+		relay, err := newDispatchRelay()
+		if err != nil {
+			taskLog.Warn("native dispatch transcript unavailable", "error", err)
+		} else {
+			defer relay.close()
+			agentEnv["MULTICA_DISPATCH_RELAY"] = relay.address
+			ctx = context.WithValue(ctx, dispatchRelayKey{}, relay)
+		}
+	}
 	if checkoutMode := repoCheckoutModeFor(provider, runtime.GOOS); checkoutMode != "" {
 		agentEnv[repoCheckoutModeEnv] = checkoutMode
 	}
@@ -12486,8 +12496,21 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 		}
 
 		var sessionPinned atomic.Bool
+		var dispatched <-chan TaskMessageData
+		if relay, ok := ctx.Value(dispatchRelayKey{}).(*dispatchRelay); ok {
+			dispatched = relay.messages
+		}
 		for {
 			select {
+			case row := <-dispatched:
+				mu.Lock()
+				sealPendingLocked()
+				row.Seq = int(msgSeq.Add(1))
+				row.CallID = transcriptCallID(row.CallID)
+				row.CreatedAt = time.Now().UTC()
+				batch = append(batch, row)
+				mu.Unlock()
+				flushFirstVisible()
 			case msg, ok := <-session.Messages:
 				if !ok {
 					goto drainDone

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -211,6 +212,43 @@ func InjectRuntimeConfig(workDir, provider string, ctx TaskContextForEnv) (strin
 		return content, nil
 	}
 	return content, writeRuntimeConfigFile(path, content)
+}
+
+// CheckNativeWorkspace refuses to silently reuse an ancestor's task brief.
+// Never remove a live parent's instructions, even for a single turn.
+func CheckNativeWorkspace(dir, provider string) error {
+	for {
+		path := runtimeConfigPath(dir, provider)
+		if path == "" {
+			return fmt.Errorf("unknown provider %q", provider)
+		}
+		info, err := os.Stat(path)
+		if err == nil {
+			const maxSize = 8 << 20
+			if !info.Mode().IsRegular() || info.Size() > maxSize {
+				return fmt.Errorf("cannot verify instructions in %s", path)
+			}
+			f, err := os.Open(path)
+			if err != nil {
+				return err
+			}
+			data, err := io.ReadAll(io.LimitReader(f, maxSize+1))
+			f.Close()
+			if err != nil {
+				return err
+			}
+			if len(data) > maxSize || strings.Contains(string(data), runtimeMarkerBegin) {
+				return fmt.Errorf("cannot use %s for native dispatch: choose a separate checkout without a Multica runtime brief", path)
+			}
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return nil
+		}
+		dir = parent
+	}
 }
 
 // runtimeConfigPath returns the absolute path to the runtime config file that
